@@ -5,17 +5,8 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react()],
   build: {
-    rolldownOptions: {
-      output: {
-        // 保留可讀的變數與函式名稱：仍壓縮與移除空白，但不把名稱縮成 e、t、n。
-        minify: {
-          compress: {
-            keepNames: { function: true, class: true },
-          },
-          mangle: false,
-          codegen: true,
-        },
-      },
-    },
+    // 不壓縮 JS，讓瀏覽器看到原本的變數名稱，而不是 e、t、n。
+    // 不可再設定 rolldownOptions.output.minify，它會覆蓋這個選項並重新啟用壓縮。
+    minify: false,
   },
 })
