@@ -1,5 +1,5 @@
-import spotsBundle from '../data/spots.json'
-import { regionById, regionList } from '../data/regions'
+import spotData from '../data/spots.json'
+import { regionById, regions } from '../data/regions'
 import type { Region, Spot, SpotBundle, SpotDetail, SpotPhoto } from '../types/Spot'
 
 /**
@@ -7,28 +7,28 @@ import type { Region, Spot, SpotBundle, SpotDetail, SpotPhoto } from '../types/S
  * 公開網站只回傳 published 狀態。
  */
 export class SpotRepo {
-  private readonly regionList: Region[]
-  private readonly publishedSpotList: Spot[]
-  private readonly photoList: SpotPhoto[]
+  private readonly regions: Region[]
+  private readonly spots: Spot[]
+  private readonly photos: SpotPhoto[]
 
-  constructor(bundle: SpotBundle = spotsBundle as SpotBundle) {
-    this.regionList = bundle.regions.length > 0 ? bundle.regions : regionList
-    this.publishedSpotList = bundle.spots.filter((spot) => spot.status === 'published')
-    this.photoList = bundle.photos.filter((photo) =>
-      this.publishedSpotList.some((spot) => spot.spotId === photo.spotId),
+  constructor(bundle: SpotBundle = spotData as SpotBundle) {
+    this.regions = bundle.regions.length > 0 ? bundle.regions : regions
+    this.spots = bundle.spots.filter((spot) => spot.status === 'published')
+    this.photos = bundle.photos.filter((photo) =>
+      this.spots.some((spot) => spot.spotId === photo.spotId),
     )
   }
 
   listRegions(): Region[] {
-    return this.regionList
+    return this.regions
   }
 
   getRegion(regionId: string): Region | undefined {
-    return this.regionList.find((region) => region.regionId === regionId) ?? regionById[regionId]
+    return this.regions.find((region) => region.regionId === regionId) ?? regionById[regionId]
   }
 
   listByRegion(regionId: string): Spot[] {
-    return this.publishedSpotList.filter((spot) => spot.regionId === regionId)
+    return this.spots.filter((spot) => spot.regionId === regionId)
   }
 
   countByRegion(regionId: string): number {
@@ -36,7 +36,7 @@ export class SpotRepo {
   }
 
   getById(spotId: string): SpotDetail | undefined {
-    const spot = this.publishedSpotList.find((item) => item.spotId === spotId)
+    const spot = this.spots.find((item) => item.spotId === spotId)
     if (!spot) {
       return undefined
     }
@@ -44,13 +44,13 @@ export class SpotRepo {
     const region = this.getRegion(spot.regionId)
     return {
       ...spot,
-      regionNameZh: region?.nameZh ?? spot.regionId,
-      photoList: this.listPhotosBySpot(spot.spotId),
+      regionName: region?.nameZh ?? spot.regionId,
+      photos: this.listPhotos(spot.spotId),
     }
   }
 
-  listPhotosBySpot(spotId: string): SpotPhoto[] {
-    return this.photoList.filter((photo) => photo.spotId === spotId)
+  listPhotos(spotId: string): SpotPhoto[] {
+    return this.photos.filter((photo) => photo.spotId === spotId)
   }
 }
 

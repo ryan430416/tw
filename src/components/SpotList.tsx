@@ -2,11 +2,11 @@ import { SpotCard } from './SpotCard'
 import { spotRepo } from '../repos/SpotRepo'
 
 type SpotListProps = {
-  activeRegionId: string | null
+  activeId: string | null
 }
 
-export function SpotList({ activeRegionId }: SpotListProps) {
-  if (!activeRegionId) {
+export function SpotList({ activeId }: SpotListProps) {
+  if (!activeId) {
     return (
       <div className="list-welcome">
         <p className="list-eyebrow">台灣風土採集冊</p>
@@ -23,20 +23,20 @@ export function SpotList({ activeRegionId }: SpotListProps) {
     )
   }
 
-  const region = spotRepo.getRegion(activeRegionId)
-  const spotList = spotRepo.listByRegion(activeRegionId)
-  const regionQuery = `?region=${encodeURIComponent(activeRegionId)}`
+  const region = spotRepo.getRegion(activeId)
+  const spots = spotRepo.listByRegion(activeId)
+  const query = `?region=${encodeURIComponent(activeId)}`
 
   return (
-    <div className="region-results" key={activeRegionId}>
+    <div className="region-results" key={activeId}>
       <p className="list-eyebrow">地方採集</p>
       <div className="list-title-row">
-        <h1 className="list-heading">{region?.nameZh ?? activeRegionId}</h1>
+        <h1 className="list-heading">{region?.nameZh ?? activeId}</h1>
         <span className="region-result-mark" aria-hidden="true">私房</span>
       </div>
-      <p className="list-meta">已採集 <strong>{spotList.length}</strong> 處私房景點</p>
+      <p className="list-meta">已採集 <strong>{spots.length}</strong> 處私房景點</p>
 
-      {spotList.length === 0 ? (
+      {spots.length === 0 ? (
         <div className="list-empty">
           <span className="empty-motif" aria-hidden="true">山海之間</span>
           <h2>風景，正在路上。</h2>
@@ -45,16 +45,9 @@ export function SpotList({ activeRegionId }: SpotListProps) {
         </div>
       ) : (
         <ul className="spot-list">
-          {spotList.map((spot) => {
-            const photoList = spotRepo.listPhotosBySpot(spot.spotId)
-            return (
-              <SpotCard
-                key={spot.spotId}
-                spot={spot}
-                photo={photoList[0]}
-                regionQuery={regionQuery}
-              />
-            )
+          {spots.map((spot) => {
+            const photos = spotRepo.listPhotos(spot.spotId)
+            return <SpotCard key={spot.spotId} spot={spot} photo={photos[0]} query={query} />
           })}
         </ul>
       )}

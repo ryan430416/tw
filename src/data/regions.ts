@@ -1,7 +1,7 @@
 import type { Region } from '../types/Spot'
 
 /** 全台 22 縣市，regionId 供網址與地圖共用 */
-export const regionList: Region[] = [
+export const regions: Region[] = [
   { regionId: 'keelung', nameZh: '基隆市' },
   { regionId: 'taipei', nameZh: '臺北市' },
   { regionId: 'newtaipei', nameZh: '新北市' },
@@ -27,7 +27,7 @@ export const regionList: Region[] = [
 ]
 
 export const regionById = Object.fromEntries(
-  regionList.map((region) => [region.regionId, region]),
+  regions.map((region) => [region.regionId, region]),
 ) as Record<string, Region>
 
-export const validRegionIdSet = new Set(regionList.map((region) => region.regionId))
+export const regionIds = new Set(regions.map((region) => region.regionId))

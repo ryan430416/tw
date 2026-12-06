@@ -4,15 +4,15 @@ import type { Spot, SpotPhoto } from '../types/Spot'
 type SpotCardProps = {
   spot: Spot
   photo?: SpotPhoto
-  regionQuery: string
+  query: string
 }
 
-export function SpotCard({ spot, photo, regionQuery }: SpotCardProps) {
+export function SpotCard({ spot, photo, query }: SpotCardProps) {
   return (
     <li>
       <Link
         className={['spot-card-link', photo ? '' : 'is-no-photo'].filter(Boolean).join(' ')}
-        to={`/spots/${spot.spotId}${regionQuery}`}
+        to={`/spots/${spot.spotId}${query}`}
       >
         {photo ? (
           <img

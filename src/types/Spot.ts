@@ -36,6 +36,6 @@ export type SpotBundle = {
 }
 
 export type SpotDetail = Spot & {
-  regionNameZh: string
-  photoList: SpotPhoto[]
+  regionName: string
+  photos: SpotPhoto[]
 }

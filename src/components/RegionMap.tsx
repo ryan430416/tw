@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react'
 import type { FocusEvent, KeyboardEvent, MouseEvent } from 'react'
-import taiwanMap from '../data/taiwan-map.json'
+import mapData from '../data/taiwan-map.json'
 import { regionById } from '../data/regions'
 
 type RegionMapProps = {
-  activeRegionId: string | null
-  hoverRegionId: string | null
-  onHoverRegion: (regionId: string | null) => void
-  onSelectRegion: (regionId: string) => void
+  activeId: string | null
+  hoverId: string | null
+  onHover: (regionId: string | null) => void
+  onSelect: (regionId: string) => void
 }
 
 type LabelPos = {
@@ -15,69 +15,61 @@ type LabelPos = {
   top: number
 }
 
-export function RegionMap({
-  activeRegionId,
-  hoverRegionId,
-  onHoverRegion,
-  onSelectRegion,
-}: RegionMapProps) {
+export function RegionMap({ activeId, hoverId, onHover, onSelect }: RegionMapProps) {
   const [labelPos, setLabelPos] = useState<LabelPos | null>(null)
 
-  const hoverNameZh = useMemo(() => {
-    if (!hoverRegionId) {
+  const hoverName = useMemo(() => {
+    if (!hoverId) {
       return null
     }
-    return regionById[hoverRegionId]?.nameZh ?? null
-  }, [hoverRegionId])
+    return regionById[hoverId]?.nameZh ?? null
+  }, [hoverId])
 
-  function handleRegionEnter(
+  function handleEnter(
     regionId: string,
     event: MouseEvent<SVGGElement> | FocusEvent<SVGGElement>,
   ) {
-    onHoverRegion(regionId)
+    onHover(regionId)
     const svg = event.currentTarget.ownerSVGElement
     if (!svg) {
       return
     }
-    const bounds = svg.getBoundingClientRect()
+    const mapBox = svg.getBoundingClientRect()
     if ('clientX' in event) {
       setLabelPos({
-        left: event.clientX - bounds.left,
-        top: event.clientY - bounds.top,
+        left: event.clientX - mapBox.left,
+        top: event.clientY - mapBox.top,
       })
       return
     }
-    const pathBounds = event.currentTarget.getBoundingClientRect()
+    const regionBox = event.currentTarget.getBoundingClientRect()
     setLabelPos({
-      left: pathBounds.left + pathBounds.width / 2 - bounds.left,
-      top: pathBounds.top - bounds.top,
+      left: regionBox.left + regionBox.width / 2 - mapBox.left,
+      top: regionBox.top - mapBox.top,
     })
   }
 
-  function handleRegionMove(event: MouseEvent<SVGGElement>) {
+  function handleMove(event: MouseEvent<SVGGElement>) {
     const svg = event.currentTarget.ownerSVGElement
     if (!svg) {
       return
     }
-    const bounds = svg.getBoundingClientRect()
+    const mapBox = svg.getBoundingClientRect()
     setLabelPos({
-      left: event.clientX - bounds.left,
-      top: event.clientY - bounds.top,
+      left: event.clientX - mapBox.left,
+      top: event.clientY - mapBox.top,
     })
   }
 
-  function handleRegionLeave() {
-    onHoverRegion(null)
+  function handleLeave() {
+    onHover(null)
     setLabelPos(null)
   }
 
-  function handleRegionKeyDown(
-    regionId: string,
-    event: KeyboardEvent<SVGGElement>,
-  ) {
+  function handleKey(regionId: string, event: KeyboardEvent<SVGGElement>) {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
-      onSelectRegion(regionId)
+      onSelect(regionId)
     }
   }
 
@@ -85,7 +77,7 @@ export function RegionMap({
     <div className="region-map">
       <svg
         className="region-map-svg"
-        viewBox={taiwanMap.viewBox}
+        viewBox={mapData.viewBox}
         role="group"
         aria-label="台灣縣市互動地圖"
       >
@@ -95,7 +87,7 @@ export function RegionMap({
           <text className="map-ocean-label" x="865" y="670">太平洋</text>
           <text className="map-strait-label" x="160" y="950">台灣海峽</text>
         </g>
-        {taiwanMap.insetFrames.map((frame) => (
+        {mapData.insetFrames.map((frame) => (
           <g key={`frame-${frame.regionId}`} className="map-inset" data-region={frame.regionId} aria-hidden="true">
             <rect
               className="map-inset-frame"
@@ -110,12 +102,12 @@ export function RegionMap({
           </g>
         ))}
 
-        {taiwanMap.paths.map((pathItem) => {
-          const isSelected = activeRegionId === pathItem.regionId
-          const isHovered = hoverRegionId === pathItem.regionId
+        {mapData.paths.map((region) => {
+          const isSelected = activeId === region.regionId
+          const isHovered = hoverId === region.regionId
           return (
             <g
-              key={pathItem.regionId}
+              key={region.regionId}
               className={[
                 'region-group',
                 isSelected ? 'is-selected' : '',
@@ -123,27 +115,27 @@ export function RegionMap({
               ]
                 .filter(Boolean)
                 .join(' ')}
-              data-region={pathItem.regionId}
+              data-region={region.regionId}
               tabIndex={0}
               role="button"
               aria-pressed={isSelected}
-              aria-label={pathItem.nameZh}
-              onMouseEnter={(event) => handleRegionEnter(pathItem.regionId, event)}
-              onMouseMove={handleRegionMove}
-              onMouseLeave={handleRegionLeave}
-              onFocus={(event) => handleRegionEnter(pathItem.regionId, event)}
-              onBlur={handleRegionLeave}
-              onClick={() => onSelectRegion(pathItem.regionId)}
-              onKeyDown={(event) => handleRegionKeyDown(pathItem.regionId, event)}
+              aria-label={region.nameZh}
+              onMouseEnter={(event) => handleEnter(region.regionId, event)}
+              onMouseMove={handleMove}
+              onMouseLeave={handleLeave}
+              onFocus={(event) => handleEnter(region.regionId, event)}
+              onBlur={handleLeave}
+              onClick={() => onSelect(region.regionId)}
+              onKeyDown={(event) => handleKey(region.regionId, event)}
             >
-              <path className="region-hit" d={pathItem.pathD} />
-              <path className="region-shape" d={pathItem.pathD} />
+              <path className="region-hit" d={region.pathD} />
+              <path className="region-shape" d={region.pathD} />
             </g>
           )
         })}
 
-        {taiwanMap.islandMarkers.map((marker) => {
-          const isSelected = activeRegionId === marker.regionId
+        {mapData.islandMarkers.map((marker) => {
+          const isSelected = activeId === marker.regionId
           return (
             <g
               key={marker.id}
@@ -154,13 +146,13 @@ export function RegionMap({
               role="button"
               aria-pressed={isSelected}
               aria-label={`${marker.label}（${regionById[marker.regionId]?.nameZh ?? ''}）`}
-              onMouseEnter={(event) => handleRegionEnter(marker.regionId, event)}
-              onMouseMove={handleRegionMove}
-              onMouseLeave={handleRegionLeave}
-              onFocus={(event) => handleRegionEnter(marker.regionId, event)}
-              onBlur={handleRegionLeave}
-              onClick={() => onSelectRegion(marker.regionId)}
-              onKeyDown={(event) => handleRegionKeyDown(marker.regionId, event)}
+              onMouseEnter={(event) => handleEnter(marker.regionId, event)}
+              onMouseMove={handleMove}
+              onMouseLeave={handleLeave}
+              onFocus={(event) => handleEnter(marker.regionId, event)}
+              onBlur={handleLeave}
+              onClick={() => onSelect(marker.regionId)}
+              onKeyDown={(event) => handleKey(marker.regionId, event)}
             >
               <circle className="island-marker-hit" cx={marker.cx} cy={marker.cy} r={18} />
               <circle className="island-marker-dot" cx={marker.cx} cy={marker.cy} r={6} />
@@ -176,12 +168,12 @@ export function RegionMap({
         })}
       </svg>
 
-      {hoverNameZh && labelPos ? (
+      {hoverName && labelPos ? (
         <div
           className="map-hover-label"
           style={{ left: labelPos.left, top: labelPos.top }}
         >
-          {hoverNameZh}
+          {hoverName}
         </div>
       ) : null}
 
@@ -190,9 +182,9 @@ export function RegionMap({
         <details className="map-source-note">
           <summary>地圖來源與位置說明</summary>
           <p>
-            地圖資料：{taiwanMap.source.agency} {taiwanMap.source.file}／
-            {taiwanMap.source.license}／衍生自 {taiwanMap.source.derivedFrom}。
-            {taiwanMap.source.note}
+            地圖資料：{mapData.source.agency} {mapData.source.file}／
+            {mapData.source.license}／衍生自 {mapData.source.derivedFrom}。
+            {mapData.source.note}
           </p>
         </details>
       </div>

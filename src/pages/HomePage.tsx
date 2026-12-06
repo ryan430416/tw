@@ -3,21 +3,21 @@ import { useSearchParams } from 'react-router-dom'
 import { RegionMap } from '../components/RegionMap'
 import { RegionSelect } from '../components/RegionSelect'
 import { SpotList } from '../components/SpotList'
-import { validRegionIdSet } from '../data/regions'
+import { regionIds } from '../data/regions'
 
 export function HomePage() {
   const [searchParams, setSearchParams] = useSearchParams()
-  const [hoverRegionId, setHoverRegionId] = useState<string | null>(null)
+  const [hoverId, setHoverId] = useState<string | null>(null)
 
-  const activeRegionId = useMemo(() => {
-    const regionFromUrl = searchParams.get('region')
-    if (regionFromUrl && validRegionIdSet.has(regionFromUrl)) {
-      return regionFromUrl
+  const activeId = useMemo(() => {
+    const urlId = searchParams.get('region')
+    if (urlId && regionIds.has(urlId)) {
+      return urlId
     }
     return null
   }, [searchParams])
 
-  const handleSelectRegion = useCallback(
+  const selectRegion = useCallback(
     (regionId: string) => {
       setSearchParams({ region: regionId }, { replace: false })
     },
@@ -29,20 +29,17 @@ export function HomePage() {
       <div className="home-map-pane">
         <div className="map-toolbar">
           <p className="map-heading">本島與離島</p>
-          <RegionSelect
-            activeRegionId={activeRegionId}
-            onSelectRegion={handleSelectRegion}
-          />
+          <RegionSelect activeId={activeId} onSelect={selectRegion} />
         </div>
         <RegionMap
-          activeRegionId={activeRegionId}
-          hoverRegionId={hoverRegionId}
-          onHoverRegion={setHoverRegionId}
-          onSelectRegion={handleSelectRegion}
+          activeId={activeId}
+          hoverId={hoverId}
+          onHover={setHoverId}
+          onSelect={selectRegion}
         />
       </div>
       <aside className="home-list-pane" aria-live="polite">
-        <SpotList activeRegionId={activeRegionId} />
+        <SpotList activeId={activeId} />
       </aside>
     </section>
   )
