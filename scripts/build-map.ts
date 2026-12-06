@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 const scriptDir = dirname(fileURLToPath(import.meta.url))
 const rootDir = join(scriptDir, '..')
 
-const moiCodeToRegionId: Record<string, string> = {
+const regionByCode: Record<string, string> = {
   '09007': 'lienchiang',
   '09020': 'kinmen',
   '10002': 'yilan',
@@ -74,25 +74,25 @@ type MapData = {
   islandMarkers: IslandMarker[]
 }
 
-function parseViewBox(svgText: string): string {
-  const match = svgText.match(/viewBox="([^"]+)"/)
+function parseViewBox(svg: string): string {
+  const match = svg.match(/viewBox="([^"]+)"/)
   if (!match) {
     throw new Error('找不到 SVG viewBox')
   }
   return match[1]
 }
 
-function parsePaths(svgText: string): MapPath[] {
+function parsePaths(svg: string): MapPath[] {
   const pathRegex =
     /<path\s+id="(\d+)"\s+data-name="([^"]+)"\s+d="([^"]+)"\s*\/>/g
   const paths: MapPath[] = []
   let match: RegExpExecArray | null
 
-  while ((match = pathRegex.exec(svgText)) !== null) {
+  while ((match = pathRegex.exec(svg)) !== null) {
     const moiCode = match[1]
     const nameZh = match[2]
     const pathD = match[3]
-    const regionId = moiCodeToRegionId[moiCode]
+    const regionId = regionByCode[moiCode]
     if (!regionId) {
       throw new Error(`未知縣市代碼：${moiCode}（${nameZh}）`)
     }
@@ -106,9 +106,9 @@ function parsePaths(svgText: string): MapPath[] {
   return paths
 }
 
-function buildMapData(svgText: string): MapData {
+function buildMapData(svg: string): MapData {
   return {
-    viewBox: parseViewBox(svgText),
+    viewBox: parseViewBox(svg),
     source: {
       name: '直轄市、縣（市）界線（TWD97經緯度）',
       agency: '內政部國土測繪中心',
@@ -117,7 +117,7 @@ function buildMapData(svgText: string): MapData {
       derivedFrom: 'pdmaptw v2.4.0 county-2025-03-18.svg',
       note: '澎湖、金門、連江等離島位置經位移，以便與本島同畫面呈現；非真實地理位置。',
     },
-    paths: parsePaths(svgText),
+    paths: parsePaths(svg),
     insetFrames: [
       {
         regionId: 'lienchiang',
@@ -170,13 +170,13 @@ function buildMapData(svgText: string): MapData {
   }
 }
 
-const svgPath = join(rootDir, 'public', 'map', 'county-source.svg')
-const outPath = join(rootDir, 'src', 'data', 'taiwan-map.json')
+const svgFile = join(rootDir, 'public', 'map', 'county-source.svg')
+const outFile = join(rootDir, 'src', 'data', 'taiwan-map.json')
 
-const svgText = readFileSync(svgPath, 'utf8')
-const mapData = buildMapData(svgText)
+const svg = readFileSync(svgFile, 'utf8')
+const mapData = buildMapData(svg)
 
-mkdirSync(dirname(outPath), { recursive: true })
-writeFileSync(outPath, `${JSON.stringify(mapData, null, 2)}\n`, 'utf8')
+mkdirSync(dirname(outFile), { recursive: true })
+writeFileSync(outFile, `${JSON.stringify(mapData, null, 2)}\n`, 'utf8')
 
-console.log(`已寫入 ${outPath}（${mapData.paths.length} 縣市）`)
+console.log(`已寫入 ${outFile}（${mapData.paths.length} 縣市）`)

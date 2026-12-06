@@ -3,9 +3,9 @@ import { spotRepo } from '../repos/SpotRepo'
 
 export function SpotDetailPage() {
   const { spotId = '' } = useParams()
-  const spotDetail = spotRepo.getById(spotId)
+  const spot = spotRepo.getById(spotId)
 
-  if (!spotDetail) {
+  if (!spot) {
     return (
       <section className="page-not-found">
         <div className="not-found-box">
@@ -21,54 +21,53 @@ export function SpotDetailPage() {
     )
   }
 
-  const backToRegionPath = `/?region=${encodeURIComponent(spotDetail.regionId)}`
-  const hasCoords =
-    typeof spotDetail.latitude === 'number' && typeof spotDetail.longitude === 'number'
+  const backPath = `/?region=${encodeURIComponent(spot.regionId)}`
+  const hasCoords = typeof spot.latitude === 'number' && typeof spot.longitude === 'number'
   const mapUrl = hasCoords
-    ? `https://www.openstreetmap.org/?mlat=${spotDetail.latitude}&mlon=${spotDetail.longitude}#map=16/${spotDetail.latitude}/${spotDetail.longitude}`
+    ? `https://www.openstreetmap.org/?mlat=${spot.latitude}&mlon=${spot.longitude}#map=16/${spot.latitude}/${spot.longitude}`
     : null
-  const mainPhoto = spotDetail.photoList[0]
+  const photo = spot.photos[0]
 
   return (
     <article className="page-spot">
       <header className="spot-detail-header">
         <div>
-          <h1 className="spot-detail-title">{spotDetail.nameZh}</h1>
+          <h1 className="spot-detail-title">{spot.nameZh}</h1>
           <p className="spot-detail-place">
-            {spotDetail.regionNameZh} · {spotDetail.townName}
+            {spot.regionName} · {spot.townName}
           </p>
         </div>
-        <Link className="btn" to={backToRegionPath}>
+        <Link className="btn" to={backPath}>
           返回這個縣市
         </Link>
       </header>
 
       <div className="spot-detail-grid">
         <div>
-          {mainPhoto ? (
+          {photo ? (
             <figure className="spot-photo-frame">
-              <img src={mainPhoto.imagePath} alt={mainPhoto.altText} />
+              <img src={photo.imagePath} alt={photo.altText} />
               <figcaption>
-                攝影：{mainPhoto.credit}｜授權：{mainPhoto.license}
+                攝影：{photo.credit}｜授權：{photo.license}
               </figcaption>
             </figure>
           ) : null}
 
           <section className="spot-section">
             <h2>簡介</h2>
-            <p>{spotDetail.shortIntro}</p>
+            <p>{spot.shortIntro}</p>
           </section>
         </div>
 
         <div>
           <section className="spot-section">
             <h2>這裡值得看什麼</h2>
-            <p>{spotDetail.viewHighlight}</p>
+            <p>{spot.viewHighlight}</p>
           </section>
 
           <section className="spot-section">
             <h2>當地人會提醒你的事</h2>
-            <p>{spotDetail.visitTip}</p>
+            <p>{spot.visitTip}</p>
           </section>
 
           <div className="spot-actions">
@@ -77,15 +76,15 @@ export function SpotDetailPage() {
                 查看地圖位置
               </a>
             ) : null}
-            <Link className="btn" to={backToRegionPath}>
+            <Link className="btn" to={backPath}>
               返回這個縣市
             </Link>
           </div>
 
           <p className="spot-meta">
-            資料來源：{spotDetail.sourceNote}
+            資料來源：{spot.sourceNote}
             <br />
-            最後確認：{spotDetail.lastVerifiedOn}
+            最後確認：{spot.lastVerifiedOn}
           </p>
         </div>
       </div>
